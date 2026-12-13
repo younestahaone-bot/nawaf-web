@@ -22,12 +22,50 @@ jobs:
           flutter create app_build --project-name nawaf_alsalam
           rm -rf app_build/test
           unzip -o nawaf_alsalam_ready_to_build.zip -d app_build
-      - name: Fix Packages & Disable Lint Crash
+      - name: Configure Firebase Android & Web Keys
         working-directory: app_build
         run: |
+          cat << 'EOF' > android/app/google-services.json
+          {
+            "project_info": {
+              "project_number": "58183534245",
+              "project_id": "nawaf-alsalam",
+              "storage_bucket": "nawaf-alsalam.firebasestorage.app"
+            },
+            "client": [
+              {
+                "client_info": {
+                  "mobilesdk_app_id": "1:58183534245:android:b7da6615d618c401426f4c",
+                  "android_client_info": {
+                    "package_name": "com.example.nawaf_alsalam"
+                  }
+                },
+                "oauth_client": [],
+                "api_key": [
+                  {
+                    "current_key": "AIzaSyCcLNoM6LTEIoX-ihweceL41jgikUiBx-4"
+                  }
+                ],
+                "services": {
+                  "appinvite_service": {
+                    "other_platform_oauth_client": []
+                  }
+                }
+              }
+            ],
+            "configuration_version": "1"
+          }
+          EOF
+          sed -i 's/id("com.android.application")/id("com.android.application")\n    id("com.google.gms.google-services")/' android/app/build.gradle.kts
+          sed -i 's/plugins {/plugins {\n    id("com.google.gms.google-services") version "4.4.2" apply false/' android/settings.gradle.kts
+          sed -i 's/AIzaSyOV6v1lKDPMQYcHiSS1Ko1hi/AIzaSyCcLNoM6LTEIoX-ihweceL41jgikUiBx-4/' lib/main.dart
+          sed -i 's/1:58183534245:web:3e4941532c3bcd4c426f4c/1:58183534245:android:b7da6615d618c401426f4c/' lib/main.dart
           sed -i 's/record:.*/record: ^6.1.1/' pubspec.yaml
           printf "\nandroid {\n    lint {\n        checkReleaseBuilds = false\n        abortOnError = false\n    }\n}\n" >> android/app/build.gradle.kts
           flutter pub get
+      - name: Print SHA-1 Fingerprint
+        working-directory: app_build/android
+        run: ./gradlew signingReport | grep "SHA1:" | head -n 1
       - name: Build Android APK
         working-directory: app_build
         run: flutter build apk --release
