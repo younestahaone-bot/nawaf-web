@@ -26,7 +26,7 @@ jobs:
         working-directory: app_build
         run: |
           sed -i 's/record:.*/record: ^6.1.1/' pubspec.yaml
-          printf "\nandroid {\n    lint {\n        checkReleaseBuilds false\n        abortOnError false\n    }\n}\n" >> android/app/build.gradle.kts
+          printf "\nandroid {\n    lint {\n        checkReleaseBuilds = false\n        abortOnError = false\n    }\n}\n" >> android/app/build.gradle.kts
           flutter pub get
       - name: Build Android APK
         working-directory: app_build
