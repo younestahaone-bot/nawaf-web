@@ -16,18 +16,15 @@ jobs:
           java-version: '17'
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.27.4'
           channel: 'stable'
       - name: Setup & Extract Flutter Project
         run: |
           flutter create app_build --project-name nawaf_alsalam
           rm -rf app_build/test
           unzip -o nawaf_alsalam_ready_to_build.zip -d app_build
-      - name: Fix Packages & Get Dependencies
+      - name: Get Dependencies
         working-directory: app_build
-        run: |
-          flutter pub upgrade --major-versions
-          flutter pub get
+        run: flutter pub get
       - name: Build Android APK
         working-directory: app_build
         run: flutter build apk --release
