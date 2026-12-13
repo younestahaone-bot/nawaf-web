@@ -22,9 +22,11 @@ jobs:
           flutter create app_build --project-name nawaf_alsalam
           rm -rf app_build/test
           unzip -o nawaf_alsalam_ready_to_build.zip -d app_build
-      - name: Get Dependencies
+      - name: Get Dependencies & Fix Record
         working-directory: app_build
-        run: flutter pub get
+        run: |
+          flutter pub get
+          flutter pub upgrade record
       - name: Build Android APK
         working-directory: app_build
         run: flutter build apk --release
