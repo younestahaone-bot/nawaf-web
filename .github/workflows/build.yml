@@ -14,24 +14,27 @@ jobs:
         with:
           flutter-version: '3.24.0'
           channel: 'stable'
-      - name: Initialize Flutter Project & Extract Code
+      - name: Setup & Extract Flutter Project
         run: |
-          flutter create . --project-name nawaf_alsalam
-          unzip -o nawaf_alsalam_ready_to_build.zip
+          flutter create app_build --project-name nawaf_alsalam
+          unzip -o nawaf_alsalam_ready_to_build.zip -d app_build
       - name: Get Dependencies
+        working-directory: app_build
         run: flutter pub get
       - name: Build Android APK
+        working-directory: app_build
         run: flutter build apk --release
       - name: Build Web PWA
+        working-directory: app_build
         run: flutter build web --release
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: nawaf-alsalam-android-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+          path: app_build/build/app/outputs/flutter-apk/app-release.apk
       - name: Upload Web PWA Artifact
         uses: actions/upload-artifact@v4
         with:
           name: nawaf-alsalam-web-pwa
-          path: build/web
+          path: app_build/build/web
           
