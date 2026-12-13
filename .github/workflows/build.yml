@@ -12,15 +12,18 @@ jobs:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.24.0'
+          flutter-version: '3.24.5'
           channel: 'stable'
       - name: Setup & Extract Flutter Project
         run: |
           flutter create app_build --project-name nawaf_alsalam
+          rm -rf app_build/test
           unzip -o nawaf_alsalam_ready_to_build.zip -d app_build
-      - name: Get Dependencies
+      - name: Fix Packages & Get Dependencies
         working-directory: app_build
-        run: flutter pub get
+        run: |
+          flutter pub upgrade --major-versions
+          flutter pub get
       - name: Build Android APK
         working-directory: app_build
         run: flutter build apk --release
