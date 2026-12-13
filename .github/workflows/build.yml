@@ -22,10 +22,10 @@ jobs:
           flutter create app_build --project-name nawaf_alsalam
           rm -rf app_build/test
           unzip -o nawaf_alsalam_ready_to_build.zip -d app_build
-      - name: Fix Record Linux Dependency & Get Packages
+      - name: Fix Record Packages & Get Dependencies
         working-directory: app_build
         run: |
-          printf "\ndependency_overrides:\n  record_platform_interface: 1.5.0\n  record_linux: 0.7.2\n" >> pubspec.yaml
+          sed -i 's/record:.*/record: ^6.1.1/' pubspec.yaml
           flutter pub get
       - name: Build Android APK
         working-directory: app_build
