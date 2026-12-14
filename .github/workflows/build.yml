@@ -56,12 +56,24 @@ jobs:
             "configuration_version": "1"
           }
           EOF
-          sed -i 's/id("com.android.application")/id("com.android.application")\n    id("com.google.gms.google-services")/' android/app/build.gradle.kts
-          sed -i 's/plugins {/plugins {\n    id("com.google.gms.google-services") version "4.4.2" apply false/' android/settings.gradle.kts
           python3 -c '
+          with open("android/settings.gradle.kts", "r") as f:
+              s = f.read()
+          s = s.replace("plugins {", "plugins {\n    id(\"com.google.gms.google-services\") version \"4.4.2\" apply false", 1)
+          with open("android/settings.gradle.kts", "w") as f:
+              f.write(s)
+
+          with open("android/app/build.gradle.kts", "r") as f:
+              g = f.read()
+          g = g.replace("id(\"com.android.application\")", "id(\"com.android.application\")\n    id(\"com.google.gms.google-services\")", 1)
+          g += "\nandroid {\n    lint {\n        checkReleaseBuilds = false\n        abortOnError = false\n    }\n}\n"
+          with open("android/app/build.gradle.kts", "w") as f:
+              f.write(g)
+
           with open("lib/main.dart", "r") as f:
               code = f.read()
-          old_init = "await Firebase.initializeApp("
+          start = code.find("await Firebase.initializeApp(")
+          end = code.find(");", start) + 2
           new_init = """if (kIsWeb) {
             await Firebase.initializeApp(
               options: const FirebaseOptions(
@@ -75,16 +87,12 @@ jobs:
             );
           } else {
             await Firebase.initializeApp();
-          }
-          /*"""
-          code = code.replace(old_init, new_init, 1).replace(");", ");*/", 1)
-          if "foundation.dart" not in code:
-              code = "import '\''package:flutter/foundation.dart'\'';\n" + code
+          }"""
+          code = "import '\''package:flutter/foundation.dart'\'';\n" + code[:start] + new_init + code[end:]
           with open("lib/main.dart", "w") as f:
               f.write(code)
           '
           sed -i 's/record:.*/record: ^6.1.1/' pubspec.yaml
-          printf "\nandroid {\n    lint {\n        checkReleaseBuilds = false\n        abortOnError = false\n    }\n}\n" >> android/app/build.gradle.kts
           flutter pub get
       - name: Print SHA-1 Fingerprint
         working-directory: app_build/android
