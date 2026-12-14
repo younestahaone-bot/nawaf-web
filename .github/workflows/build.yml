@@ -22,7 +22,7 @@ jobs:
           flutter create app_build --project-name nawaf_alsalam
           rm -rf app_build/test
           unzip -o nawaf_alsalam_ready_to_build.zip -d app_build
-      - name: Configure Firebase Android & Web Keys
+      - name: Configure Firebase Android & Web Cleanly
         working-directory: app_build
         run: |
           cat << 'EOF' > android/app/google-services.json
@@ -58,8 +58,31 @@ jobs:
           EOF
           sed -i 's/id("com.android.application")/id("com.android.application")\n    id("com.google.gms.google-services")/' android/app/build.gradle.kts
           sed -i 's/plugins {/plugins {\n    id("com.google.gms.google-services") version "4.4.2" apply false/' android/settings.gradle.kts
-          sed -i 's/AIzaSyOV6v1lKDPMQYcHiSS1Ko1hi/AIzaSyCcLNoM6LTEIoX-ihweceL41jgikUiBx-4/' lib/main.dart
-          sed -i 's/1:58183534245:web:3e4941532c3bcd4c426f4c/1:58183534245:android:b7da6615d618c401426f4c/' lib/main.dart
+          python3 -c '
+          with open("lib/main.dart", "r") as f:
+              code = f.read()
+          old_init = "await Firebase.initializeApp("
+          new_init = """if (kIsWeb) {
+            await Firebase.initializeApp(
+              options: const FirebaseOptions(
+                apiKey: "AIzaSyOV6v1lKDPMQYcHiSS1Ko1hi",
+                authDomain: "https://firebaseapp.com",
+                projectId: "nawaf-alsalam",
+                storageBucket: "nawaf-alsalam.firebasestorage.app",
+                messagingSenderId: "58183534245",
+                appId: "1:58183534245:web:3e4941532c3bcd4c426f4c",
+              ),
+            );
+          } else {
+            await Firebase.initializeApp();
+          }
+          /*"""
+          code = code.replace(old_init, new_init, 1).replace(");", ");*/", 1)
+          if "foundation.dart" not in code:
+              code = "import '\''package:flutter/foundation.dart'\'';\n" + code
+          with open("lib/main.dart", "w") as f:
+              f.write(code)
+          '
           sed -i 's/record:.*/record: ^6.1.1/' pubspec.yaml
           printf "\nandroid {\n    lint {\n        checkReleaseBuilds = false\n        abortOnError = false\n    }\n}\n" >> android/app/build.gradle.kts
           flutter pub get
